@@ -1,0 +1,59 @@
+    .chord {
+      color: #3b82f6;
+      font-weight: bold;
+      background-color: rgba(59, 130, 246, 0.1);
+      padding: 0 3px;
+      border-radius: 3px;
+      font-family: monospace;
+    }
+    .lyrics {
+      white-space: pre-line;
+      line-height: 2;
+    }
+    .transposition-controls {
+      display: flex;
+      gap: 4px;
+      margin-bottom: 1rem;
+    }
+    .trans-btn {
+      padding: 0.25rem 0.5rem;
+      border: 1px solid #e5e7eb;
+      background: white;
+      border-radius: 0.375rem;
+      font-size: 0.875rem;
+      cursor: pointer;
+    }
+    .trans-btn:hover {
+      background-color: #f3f4f6;
+    }
+    .trans-btn.active {
+      background-color: #3b82f6;
+      color: white;
+      border-color: #3b82f6;
+    }
+    .key-display {
+      display: inline-block;
+      background-color: #3b82f6;
+      color: white;
+      padding: 0.25rem 0.5rem;
+      border-radius: 0.25rem;
+      font-weight: bold;
+      margin-left: 0.5rem;
+    }
+    .suggestions {
+      position: absolute;
+      background: white;
+      border: 1px solid #ccc;
+      max-height: 150px;
+      overflow-y: auto;
+      width: 100%;
+      z-index: 1000;
+      display: none;
+    }
+    .suggestion-item {
+      padding: 8px;
+      cursor: pointer;
+    }
+    .suggestion-item:hover {
+      background-color: #f0f0f0;
+    }

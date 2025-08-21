@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Canciones</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <style>
+    .chord {
+      color: #3b82f6;
+      font-weight: bold;
+      background-color: rgba(59, 130, 246, 0.1);
+      padding: 0 3px;
+      border-radius: 3px;
+      font-family: monospace;
+    }
+    .lyrics {
+      white-space: pre-line;
+      line-height: 2;
+    }
+    .transposition-controls {
+      display: flex;
+      gap: 4px;
+      margin-bottom: 1rem;
+    }
+    .trans-btn {
+      padding: 0.25rem 0.5rem;
+      border: 1px solid #e5e7eb;
+      background: white;
+      border-radius: 0.375rem;
+      font-size: 0.875rem;
+      cursor: pointer;
+    }
+    .trans-btn:hover {
+      background-color: #f3f4f6;
+    }
+    .trans-btn.active {
+      background-color: #3b82f6;
+      color: white;
+      border-color: #3b82f6;
+    }
+    .key-display {
+      display: inline-block;
+      background-color: #3b82f6;
+      color: white;
+      padding: 0.25rem 0.5rem;
+      border-radius: 0.25rem;
+      font-weight: bold;
+      margin-left: 0.5rem;
+    }
+    .suggestions {
+      position: absolute;
+      background: white;
+      border: 1px solid #ccc;
+      max-height: 150px;
+      overflow-y: auto;
+      width: 100%;
+      z-index: 1000;
+      display: none;
+    }
+    .suggestion-item {
+      padding: 8px;
+      cursor: pointer;
+    }
+    .suggestion-item:hover {
+      background-color: #f0f0f0;
+    }
+  </style>
+</head>
+<body class="bg-gray-50 min-h-screen">
+  <div id="app" class="max-w-4xl mx-auto p-4">
+    <header class="mb-6">
+      <h1 class="text-3xl font-bold text-center text-gray-800">Cifra Club Simple</h1>
+    </header>
+
+    <main>
+      <!-- Pantalla principal: lista de canciones -->
+      <div id="songListScreen">
+        <div class="flex flex-col sm:flex-row gap-4 mb-4">
+          <div class="flex-1">
+            <div class="relative">
+              <input 
+                type="text" 
+                id="searchInput" 
+                placeholder="Buscar canciones..." 
+                class="w-full p-2 pl-10 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+              >
+              <i data-lucide="search" class="absolute left-3 top-2.5 text-gray-400"></i>
+            </div>
+          </div>
+          <button id="addSongBtn" class="bg-blue-500 hover:bg-blue-600 text-white px-4 py-2 rounded-lg font-medium flex items-center gap-2">
+            <i data-lucide="plus"></i> Agregar Canción
+          </button>
+        </div>
+
+        <div id="songList" class="space-y-2">
+          <!-- Las canciones se cargarán aquí dinámicamente -->
+        </div>
+      </div>
+
+      <!-- Pantalla de edición/visualización de canción -->
+      <div id="songViewScreen" class="hidden">
+        <div class="flex items-center justify-between mb-4">
+          <button id="backToListBtn" class="flex items-center gap-2 text-blue-600 hover:text-blue-800 font-medium">
+            <i data-lucide="arrow-left"></i> Volver
+          </button>
+          <button id="editSongBtn" class="bg-green-500 hover:bg-green-600 text-white px-3 py-1 rounded text-sm flex items-center gap-1">
+            <i data-lucide="edit"></i> Editar
+          </button>
+          <button id="deleteSongBtn" class="bg-red-500 hover:bg-red-600 text-white px-3 py-1 rounded text-sm flex items-center gap-1">
+              <i data-lucide="trash-2"></i> Eliminar
+          </button>
+        </div>
+
+        <div class="bg-white rounded-lg shadow p-6">
+          <div class="flex items-center">
+            <h2 id="songTitle" class="text-2xl font-bold text-gray-800"></h2>
+            <span id="currentKeyDisplay" class="key-display ml-2"></span>
+          </div>
+          <p id="songArtist" class="text-lg text-gray-600 mb-4"></p>
+          
+          <!-- Controles de transposición -->
+          <div class="transposition-controls">
+            <button id="transposeDown1" class="trans-btn" data-semitones="-1">-1</button>
+            <button id="transposeUp1" class="trans-btn" data-semitones="1">+1</button>
+            <button id="resetTranspose" class="trans-btn" data-semitones="0">Original</button>
+          </div>
+
+          <div id="songContent" class="lyrics text-gray-800 mb-4 min-h-64"></div>
+        </div>
+      </div>
+
+      <!-- Pantalla de edición -->
+      <div id="songEditScreen" class="hidden">
+        <div class="flex items-center justify-between mb-4">
+          <button id="cancelEditBtn" class="flex items-center gap-2 text-gray-600 hover:text-gray-800 font-medium">
+            <i data-lucide="arrow-left"></i> Cancelar
+          </button>
+          <button id="saveSongBtn" class="bg-blue-500 hover:bg-blue-600 text-white px-4 py-2 rounded font-medium">
+            Guardar
+          </button>
+        </div>
+
+        <div class="bg-white rounded-lg shadow p-6">
+          <div class="mb-4">
+            <label class="block text-sm font-medium text-gray-700 mb-1">Título *</label>
+            <input type="text" id="editTitle" class="w-full p-2 border border-gray-300 rounded focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+          </div>
+          <div class="mb-4">
+            <label class="block text-sm font-medium text-gray-700 mb-1">Artista</label>
+            <input type="text" id="editArtist" class="w-full p-2 border border-gray-300 rounded focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+          </div>
+          <div class="mb-4 relative">
+            <label class="block text-sm font-medium text-gray-700 mb-1">Tonalidad Original *</label>
+            <input type="text" id="editKey" class="w-full p-2 border border-gray-300 rounded focus:ring-2 focus:ring-blue-500 focus:border-transparent" placeholder="Escribe la tonalidad (ej: C, G, Am)">
+            <div id="keySuggestions" class="suggestions"></div>
+          </div>
+          <div class="mb-4">
+            <label class="block text-sm font-medium text-gray-700 mb-1">Letra con acordes *</label>
+            <textarea id="editContent" class="w-full p-3 border border-gray-300 rounded h-64 font-mono text-sm focus:ring-2 focus:ring-blue-500 focus:border-transparent" 
+              placeholder="Escribe la letra con acordes. Ejemplo:
+[C]Hola [G]mundo
+Amigo [Am]mío"></textarea>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+<script src="../js/script.js"></script>
+
+</body>
+</html>
